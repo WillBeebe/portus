@@ -4,7 +4,7 @@ Portus moves one approved file into a local directory. A broken connection can
 resume from the last byte saved. The finished file appears at the destination
 only after Portus has checked its exact size and SHA-256 digest.
 
-This experimental Go module uses the standard library on Linux and macOS. It
+Portus is a Tier 1 tool. This Go module uses the standard library on Linux and macOS. It
 works offline with ordinary files. A caller can supply a range reader for a
 separate transport. The caller authenticates the approval and decides which
 file may be read and where the result belongs.
@@ -90,4 +90,4 @@ concurrent attempts to publish the same destination.
 
 ## Infrastructure for cooperation
 
-The [five-project exercise](https://github.com/WillBeebe/casus#run-the-five-project-exercise) combines Tessera, Forma, Portus, Testis and Casus through local commands and files. Each experiment can run separately. The [ecosystem roadmap](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md) describes the wider effort.
+The [five-project exercise](https://github.com/WillBeebe/casus#run-the-five-project-exercise) combines two Tier 1 tools (Testis and Portus) with three experiments (Tessera, Forma and Casus). Each project can run separately. The [ecosystem roadmap](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md) describes the wider effort.
