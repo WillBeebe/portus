@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)">
+<title>Portus — Resume a delivery, publish only approved bytes</title>
+<meta name="description" content="Move one approved file into a local directory, resume from the last byte saved and publish only after the size and SHA-256 digest check out.">
+<link rel="canonical" href="https://catena.fyi/portus/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catena.fyi/portus/">
+<meta property="og:title" content="Portus — Resume a delivery, publish only approved bytes">
+<meta property="og:description" content="Move one approved file into a local directory, resume from the last byte saved and publish only after the size and SHA-256 digest check out.">
+<meta property="og:image" content="https://catena.fyi/portus/favicon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" href="./favicon.png" sizes="128x128">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="stylesheet" href="./style.css">
+<script src="./site.js" defer></script>
+</head>
+<body>
+<div class="site" data-page="lead" data-name="Portus" data-default="publish" style="--accent-l:#135f9e;--accent-d:#6cbcf7;--second-l:#0a7362;--second-d:#59d7b3">
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="#delivery" aria-label="Portus home">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"><path class="mk-a" d="M6 23v-6a12 12 0 0 1 24 0v6"/><path class="mk-b" d="M3 29.5q3.75-3.4 7.5 0t7.5 0 7.5 0 7.5 0"/></svg>portus</a>
+<nav class="primary" aria-label="Portus">
+  <a href="#delivery">Delivery</a><a href="#inspector">Inspector</a><a href="#guide">Guide</a>
+</nav>
+<nav class="network" aria-label="Ecosystem"><a href="https://catena.fyi/" target="_blank" rel="noopener">Catena ↗</a><a href="https://nexum.fyi/" target="_blank" rel="noopener">Nexum ↗</a><a href="https://comlink.fyi/" target="_blank" rel="noopener">Comlink ↗</a><a href="https://nectere.fyi/" target="_blank" rel="noopener">Nectere ↗</a><a href="https://github.com/WillBeebe/portus" target="_blank" rel="noopener">GitHub ↗</a></nav>
+<a class="action" data-brief href="./agents.md"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1v1"/></svg>Copy setup brief</a>
+</div></header>
+<div class="wrap shell">
+<div role="status" class="copy-status"></div>
+<textarea id="agent-instructions" class="brief-field" hidden readonly aria-label="Setup brief"># Try Portus locally
+
+Move one approved file into a local directory, resume from the last byte saved and publish only after the size and SHA-256 digest check out.
+
+- Source: https://github.com/WillBeebe/portus
+- Collection: https://catena.fyi (Catena, infrastructure for verifiable multi-agent cooperation)
+
+## Get Portus
+
+Use Git and Go 1.26 or newer on Linux or macOS. Portus uses only the standard library and works offline.
+
+```sh
+git clone https://github.com/WillBeebe/portus.git
+cd portus
+go build -o portus ./cmd/portus
+```
+
+## Run the demo
+
+The demo moves a 4 MiB file, stops at 1 MiB and resumes with a fresh reader. It cleans up its temporary files when finished.
+
+```sh
+./portus demo
+```
+
+## Resume by hand
+
+The first command intentionally stops after one byte and exits 2. The second reads only the remaining two bytes from the source.
+
+```sh
+dir=$(mktemp -d)
+printf abc &gt; "$dir/source"
+digest=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+./portus receive --source "$dir/source" --dest "$dir/output" \
+  --size 3 --sha256 "$digest" --max-bytes 1 || test "$?" -eq 2
+./portus receive --source "$dir/source" --dest "$dir/output" \
+  --size 3 --sha256 "$digest"
+cmp "$dir/source" "$dir/output"
+```
+
+## Limits
+
+Obtain the digest and size from a trusted approval that is independent of the transferred file. Portus never executes a transferred file.
+</textarea>
+<noscript><p>Read the walkthrough below or <a href="./agents.md">open the setup brief</a>. The interactive checks need JavaScript.</p></noscript>
+<main id="main" tabindex="-1">
+<section class="view" id="delivery" aria-label="Delivery">
+  <div class="eyebrow lead">Go library &amp; CLI &nbsp; / &nbsp; Linux &amp; macOS</div>
+  <h1 tabindex="-1">Resume the delivery.<br>Publish only the approved bytes.</h1>
+  <p class="deck">Portus moves one approved file into a local directory. A broken connection resumes from the last byte saved, and the file appears only after its exact size and SHA-256 digest check out.</p>
+  <div class="panel">
+    <div class="bar between">
+      <span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M5 6v8m2 0h3q5 0 5-5V6"/><circle cx="5" cy="4" r="2"/><circle cx="15" cy="4" r="2"/><circle cx="5" cy="16" r="2"/></svg>Resume a 4 MiB transfer</span>
+      <span class="sub">portus <span class="path">/ demo</span></span>
+    </div>
+    <div class="map" data-active="publish">
+      <svg class="lines" viewBox="0 0 1000 320" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+<g class="branch c-warm" data-branch="interrupt">
+<path d="M 0 160 C 156 120 185 98 378 58 M 622 58 C 815 18 844 200 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 124 185 94 378 58 M 622 58 C 815 22 844 196 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 128 185 90 378 58 M 622 58 C 815 26 844 192 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 132 185 86 378 58 M 622 58 C 815 30 844 188 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 136 185 82 378 58 M 622 58 C 815 34 844 184 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 140 185 78 378 58 M 622 58 C 815 38 844 180 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 144 185 74 378 58 M 622 58 C 815 42 844 176 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 148 185 70 378 58 M 622 58 C 815 46 844 172 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 152 185 66 378 58 M 622 58 C 815 50 844 168 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 156 185 62 378 58 M 622 58 C 815 54 844 164 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 160 185 58 378 58 M 622 58 C 815 58 844 160 1000 160" stroke-opacity=".82"/>
+<path d="M 0 160 C 156 164 185 54 378 58 M 622 58 C 815 62 844 156 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 168 185 50 378 58 M 622 58 C 815 66 844 152 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 172 185 46 378 58 M 622 58 C 815 70 844 148 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 176 185 42 378 58 M 622 58 C 815 74 844 144 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 180 185 38 378 58 M 622 58 C 815 78 844 140 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 184 185 34 378 58 M 622 58 C 815 82 844 136 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 188 185 30 378 58 M 622 58 C 815 86 844 132 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 192 185 26 378 58 M 622 58 C 815 90 844 128 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 196 185 22 378 58 M 622 58 C 815 94 844 124 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 200 185 18 378 58 M 622 58 C 815 98 844 120 1000 160" stroke-opacity=".28"/>
+</g>
+<g class="branch c-mint" data-branch="resume">
+<path d="M 0 160 C 156 120 185 200 378 160 M 622 160 C 815 120 844 200 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 124 185 196 378 160 M 622 160 C 815 124 844 196 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 128 185 192 378 160 M 622 160 C 815 128 844 192 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 132 185 188 378 160 M 622 160 C 815 132 844 188 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 136 185 184 378 160 M 622 160 C 815 136 844 184 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 140 185 180 378 160 M 622 160 C 815 140 844 180 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 144 185 176 378 160 M 622 160 C 815 144 844 176 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 148 185 172 378 160 M 622 160 C 815 148 844 172 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 152 185 168 378 160 M 622 160 C 815 152 844 168 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 156 185 164 378 160 M 622 160 C 815 156 844 164 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 160 185 160 378 160 M 622 160 C 815 160 844 160 1000 160" stroke-opacity=".82"/>
+<path d="M 0 160 C 156 164 185 156 378 160 M 622 160 C 815 164 844 156 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 168 185 152 378 160 M 622 160 C 815 168 844 152 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 172 185 148 378 160 M 622 160 C 815 172 844 148 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 176 185 144 378 160 M 622 160 C 815 176 844 144 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 180 185 140 378 160 M 622 160 C 815 180 844 140 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 184 185 136 378 160 M 622 160 C 815 184 844 136 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 188 185 132 378 160 M 622 160 C 815 188 844 132 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 192 185 128 378 160 M 622 160 C 815 192 844 128 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 196 185 124 378 160 M 622 160 C 815 196 844 124 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 200 185 120 378 160 M 622 160 C 815 200 844 120 1000 160" stroke-opacity=".28"/>
+</g>
+<g class="branch c-second" data-branch="verify">
+<path d="M 0 160 C 156 120 185 302 378 262 M 622 262 C 815 222 844 200 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 124 185 298 378 262 M 622 262 C 815 226 844 196 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 128 185 294 378 262 M 622 262 C 815 230 844 192 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 132 185 290 378 262 M 622 262 C 815 234 844 188 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 136 185 286 378 262 M 622 262 C 815 238 844 184 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 140 185 282 378 262 M 622 262 C 815 242 844 180 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 144 185 278 378 262 M 622 262 C 815 246 844 176 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 148 185 274 378 262 M 622 262 C 815 250 844 172 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 152 185 270 378 262 M 622 262 C 815 254 844 168 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 156 185 266 378 262 M 622 262 C 815 258 844 164 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 160 185 262 378 262 M 622 262 C 815 262 844 160 1000 160" stroke-opacity=".82"/>
+<path d="M 0 160 C 156 164 185 258 378 262 M 622 262 C 815 266 844 156 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 168 185 254 378 262 M 622 262 C 815 270 844 152 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 172 185 250 378 262 M 622 262 C 815 274 844 148 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 176 185 246 378 262 M 622 262 C 815 278 844 144 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 180 185 242 378 262 M 622 262 C 815 282 844 140 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 184 185 238 378 262 M 622 262 C 815 286 844 136 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 188 185 234 378 262 M 622 262 C 815 290 844 132 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 192 185 230 378 262 M 622 262 C 815 294 844 128 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 196 185 226 378 262 M 622 262 C 815 298 844 124 1000 160" stroke-opacity=".28"/>
+<path d="M 0 160 C 156 200 185 222 378 262 M 622 262 C 815 302 844 120 1000 160" stroke-opacity=".28"/>
+</g>
+</svg>
+      <a href="#delivery/approval" class="hub start t-accent" data-node="approval">
+        <span class="emblem"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 3h11l6 6v20H8zM19 3v6h6M12 16h9M12 21h9"/></svg></span>
+        <span class="name">Approval<small>Size + digest</small></span></a>
+      <div class="checks"><a href="#delivery/interrupt" data-node="interrupt" class="t-warn"><svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="4 4"/><path d="M12 8v5m0 3v.1"/></svg><span>Interrupted<small>Stopped at 1 MiB</small></span></a><a href="#delivery/resume" data-node="resume" class="t-ok"><svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Resume<small>From the last byte</small></span></a><a href="#delivery/verify" data-node="verify" class="t-ok"><svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Verify<small>Digest matches</small></span></a></div>
+      <a href="#delivery/publish" class="hub end t-ok" data-node="publish">
+        <span class="emblem"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="6.5" r="3"/><path d="M16 9.5V28M9 14h14M5 20c1 5 5 8 11 8s10-3 11-8"/></svg></span>
+        <span class="name">Published<small>Exactly once</small></span></a>
+    </div>
+    <div class="outcome between"><div role="status"><p data-caption="approval"><strong>The approval comes first.</strong> The receiver starts with an exact size and SHA-256 digest from a trusted approval, independent of the file.</p><p data-caption="interrupt"><strong>The connection drops at 1 MiB.</strong> Progress stays in a private partial file. Nothing appears at the destination.</p><p data-caption="resume"><strong>A fresh reader fetches only the rest.</strong> The next run reuses the saved bytes and reads the remaining range in blocks up to 256 KiB.</p><p data-caption="verify"><strong>The final pass reads the whole staged file.</strong> Portus checks the exact size and SHA-256 digest locally before anything appears at the destination.</p><p data-caption="publish" class="is-default"><strong>The file appears once, complete.</strong> Portus publishes by hard link. It refuses symlinks and existing files, and a retry leaves the file unchanged.</p></div>
+      <a class="more inspect-link" href="#inspector/publish">Inspect evidence →</a>
+    </div>
+  </div>
+  <div class="foot between"><a href="https://github.com/WillBeebe/portus" target="_blank" rel="noopener">View the Go source ↗</a><a href="#guide">Run it locally →</a></div>
+  <div class="features"><div><h3>Resume from the last byte</h3><p>A private partial file records progress. The next run reuses what was saved and fetches only the rest.</p></div><div><h3>Nothing partial is ever published</h3><p>The destination appears only after the size and digest match. A mismatch discards the damaged partial.</p></div><div><h3>Bring your own transport</h3><p>Any <code>io.ReaderAt</code> can be the source. The caller handles authentication, encryption, timeouts and revocation.</p></div></div>
+</section>
+
+<section class="view" id="inspector" aria-label="Inspector">
+  <h1 tabindex="-1">Inspect the delivery.</h1>
+  <p class="deck">See what was approved, what was saved and what was published. Change a byte in the fixture to see the digest check fail.</p>
+  <div class="panel">
+    <div class="bar between"><span class="eyebrow">Resume a 4 MiB transfer</span><span class="sub">Example records · demo</span></div>
+    <div class="split">
+      <nav class="timeline interactive" aria-label="Evidence records"><a href="#inspector/approval" data-step="approval"><i></i><span>Approval<small>Size + digest</small></span></a><a href="#inspector/interrupt" data-step="interrupt"><i></i><span>Interrupted<small>Stopped at 1 MiB</small></span></a><a href="#inspector/resume" data-step="resume"><i></i><span>Resume<small>From the last byte</small></span></a><a href="#inspector/verify" data-step="verify"><i></i><span>Verify<small>Digest matches</small></span></a><a href="#inspector/publish" data-step="publish"><i></i><span>Published<small>Exactly once</small></span></a></nav>
+      <div class="reading">
+        <div aria-live="polite">
+        <article data-record="approval" class="t-accent">
+          <div class="between"><span class="eyebrow">Record 01 / 05</span>
+            <span class="status">Size + digest</span></div>
+          <h2>The approval comes first</h2><p>Obtain the digest and size from a trusted approval that is independent of the transferred file. Choose the destination locally, in a private directory that already exists. A digest supplied by the sender alone cannot establish authorization.</p>
+          <dl><dt>Go API</dt><dd>portus.Approval</dd><dt>Approved</dt><dd>SHA-256 · exact size</dd></dl>
+          
+        </article>
+        <article data-record="interrupt" class="t-warn">
+          <div class="between"><span class="eyebrow">Record 02 / 05</span>
+            <span class="status">Stopped at 1 MiB</span></div>
+          <h2>The connection drops at 1 MiB</h2><p>The demo stops at 1 MiB of a 4 MiB file. A private <code>.portus-*.part</code> file records progress for one destination, digest and size. Partial data is treated as unverified.</p>
+          <dl><dt>Result</dt><dd>ErrInterrupted · exit 2</dd><dt>Published</dt><dd>Nothing yet</dd></dl>
+          
+        </article>
+        <article data-record="resume" class="t-ok">
+          <div class="between"><span class="eyebrow">Record 03 / 05</span>
+            <span class="status">From the last byte</span></div>
+          <h2>A fresh reader fetches only the rest</h2><p>A fresh reader resumes from the last byte saved. The report gives the bytes reused from earlier runs and the bytes newly saved. A digest mismatch discards the damaged partial.</p>
+          <dl><dt>Go API</dt><dd>portus.Transfer</dd><dt>Report fields</dt><dd>resumed_bytes · written_bytes</dd></dl>
+          
+        </article>
+        <article data-record="verify" class="t-ok">
+          <div class="between"><span class="eyebrow">Record 04 / 05</span>
+            <span class="status">Digest matches</span></div>
+          <h2>The final pass reads the whole staged file</h2><p>Only the final pass reads the full staged file. Try it with the three-byte fixture below. In the guide the first run stops after one byte and the second reads only the remaining two.</p>
+          <dl><dt>Command</dt><dd>portus receive --size 3 --sha256 …</dd><dt>Fixture</dt><dd>3 bytes</dd></dl>
+          
+          <div class="artifact" data-size="3" data-digest="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad">
+            <label for="bytes-portus-verify">Output · source</label>
+            <textarea id="bytes-portus-verify" rows="1" spellcheck="false" maxlength="2048">abc</textarea>
+            <div class="hash">SHA-256 · 3 bytes <code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code></div>
+            <div class="check actions interactive">
+              <button class="small" type="button" data-check>Check bytes</button>
+              <button class="plain" type="button" data-reset>Reset</button>
+              <span role="status"></span>
+            </div>
+          </div>
+        </article>
+        <article data-record="publish" class="t-ok">
+          <div class="between"><span class="eyebrow">Record 05 / 05</span>
+            <span class="status">Exactly once</span></div>
+          <h2>The file appears once, complete</h2><p>Portus locks the partial against competing transfers and publishes by creating a hard link. It refuses destination symlinks and existing files. In a two-host rehearsal, one of 12 competing receivers published the file and 32 later deliveries left it unchanged.</p>
+          <dl><dt>Result</dt><dd>exit 0 · ok</dd><dt>Executes the file</dt><dd>Never</dd></dl>
+          
+        </article></div>
+        <p class="hint byte-help">Your browser checks the size and SHA-256 digest of the example bytes locally. Run the CLI to exercise interruption and resume.</p>
+        <div class="between actions interactive"><a class="see-node" href="#delivery">← View in delivery</a><a class="more next" href="#inspector/resume">Next record →</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><details><summary>What did the two-host rehearsal show?</summary><p>macOS on Arm and Linux on x86-64 built the same 2,753,256-byte executable. Portus resumed over an SSH range reader after five short reads and two receiver exits. The last process fetched only the remaining 918,248 bytes, and Portus rejected corrupted data in transit and on disk.</p><p>One administrator controlled both hosts. The next pilot needs two owners.</p></details><details><summary>What do the exit codes mean?</summary><p>0 means the file matched the approval and was published. 2 means the requested byte limit was reached. Repeat without the limit to finish. 1 is an error. Inspect the diagnostic before retrying.</p></details><details><summary>Where does Portus fit?</summary><p>Nectere uses Portus for resumable artifact publication in reproducible builds, and for compute outputs larger than the 12 KiB inline limit. In the cooperation drill, Casus interrupts a Portus transfer and checks the retry.</p></details><details><summary>What can Portus not establish?</summary><p>The digest verifies the approved bytes. It cannot establish that their contents are safe to execute. Anyone controlling the receiving machine can inspect or alter local files. Portus never executes a transferred file.</p></details></div>
+</section>
+
+<section class="view" id="guide" aria-label="Guide">
+  <div class="opening">
+    <div>
+      <div class="eyebrow">Portus &nbsp; / &nbsp; Quick start</div>
+      <h1 tabindex="-1">Your first<br><em>delivery.</em></h1>
+      <p class="deck">Interrupt a transfer on your machine and resume it. Then deliver a three-byte fixture in two runs.</p>
+    </div>
+    <svg viewBox="0 0 512 320" aria-hidden="true" class="engraving" fill="none" stroke="currentColor" stroke-width="1">
+<g class="e-a">
+<polyline points="18,58.0 27,59.5 36,61.4 45,63.2 54,64.4 63,64.3 72,62.8 81,59.8 90,55.5 99,50.5 108,45.5 117,41.3 126,38.6 135,38.1 144,40.0 153,44.4 162,50.9 171,58.9 180,67.4 189,75.4 198,81.8 207,85.7 216,86.6 225,84.2 234,78.7 243,70.8 252,61.3 261,51.4 270,42.2 279,34.9 288,30.3 297,28.9 306,30.8 315,35.6 324,42.8 333,51.2 342,59.9 351,67.8 360,74.0 369,77.9 378,79.1 387,77.9 396,74.5 405,69.7 414,64.3 423,59.1 432,54.7 441,51.7 450,50.3 459,50.5 468,51.8 477,53.8 486,55.9 495,57.5"/>
+<polyline points="18,71.0 27,72.6 36,74.4 45,75.9 54,76.5 63,76.0 72,74.0 81,70.7 90,66.5 99,61.8 108,57.4 117,54.1 126,52.5 135,53.1 144,56.0 153,61.2 162,68.1 171,76.0 180,83.9 189,90.8 198,95.8 207,98.1 216,97.4 225,93.6 234,87.2 243,78.7 252,69.3 261,60.0 270,52.0 279,46.2 288,43.2 297,43.4 306,46.7 315,52.6 324,60.3 333,68.7 342,77.0 351,83.9 360,88.9 369,91.5 378,91.5 387,89.2 396,85.1 405,80.0 414,74.6 423,69.7 432,65.9 441,63.6 450,62.8 459,63.5 468,65.2 477,67.3 486,69.3 495,70.6"/>
+<polyline points="18,84.0 27,85.6 36,87.2 45,88.4 54,88.6 63,87.6 72,85.3 81,81.9 90,77.8 99,73.5 108,69.9 117,67.5 126,66.9 135,68.5 144,72.3 153,78.0 162,85.0 171,92.5 180,99.6 189,105.3 198,108.9 207,109.7 216,107.6 225,102.7 234,95.5 243,86.8 252,77.8 261,69.4 270,62.6 279,58.3 288,57.0 297,58.7 306,63.2 315,69.8 324,77.8 333,86.0 342,93.5 351,99.4 360,103.2 369,104.5 378,103.3 387,100.2 396,95.5 405,90.2 414,85.0 423,80.5 432,77.4 441,75.7 450,75.6 459,76.7 468,78.7 477,80.8 486,82.7 495,83.8"/>
+<polyline points="18,97.0 27,98.5 36,100.0 45,100.8 54,100.6 63,99.3 72,96.7 81,93.3 90,89.4 99,85.7 108,82.8 117,81.3 126,81.7 135,84.2 144,88.6 153,94.6 162,101.5 171,108.5 180,114.6 189,119.1 198,121.2 207,120.6 216,117.2 225,111.4 234,103.8 243,95.3 252,86.8 261,79.5 270,74.1 279,71.4 288,71.5 297,74.6 306,80.0 315,87.1 324,95.1 333,102.8 342,109.4 351,114.2 360,116.7 369,116.8 378,114.6 387,110.8 396,105.8 405,100.5 414,95.6 423,91.7 432,89.2 441,88.2 450,88.7 459,90.2 468,92.3 477,94.4 486,96.1 495,97.0"/>
+<polyline points="18,110.0 27,111.5 36,112.6 45,113.1 54,112.6 63,111.0 72,108.3 81,104.9 90,101.4 99,98.3 108,96.2 117,95.6 126,96.9 135,100.1 144,104.9 153,111.0 162,117.6 171,123.8 180,128.9 189,132.0 198,132.8 207,130.9 216,126.6 225,120.1 234,112.4 243,104.2 252,96.5 261,90.4 270,86.5 279,85.2 288,86.8 297,90.9 306,97.0 315,104.4 324,112.0 333,119.1 342,124.7 351,128.3 360,129.5 369,128.5 378,125.5 387,121.1 396,116.0 405,110.9 414,106.4 423,103.1 432,101.4 441,101.0 450,102.0 459,103.8 468,106.0 477,108.1 486,109.5 495,110.1"/>
+<polyline points="18,123.0 27,124.3 36,125.3 45,125.4 54,124.6 63,122.7 72,120.0 81,116.9 90,113.8 99,111.3 108,110.0 117,110.2 126,112.2 135,116.0 144,121.1 153,127.0 162,133.1 171,138.5 180,142.4 189,144.3 198,143.8 207,140.9 216,135.7 225,128.9 234,121.3 243,113.7 252,107.0 261,102.1 270,99.6 279,99.8 288,102.5 297,107.5 306,114.0 315,121.4 324,128.5 333,134.7 342,139.2 351,141.6 360,141.8 369,139.8 378,136.1 387,131.4 396,126.3 405,121.5 414,117.6 423,115.0 432,113.9 441,114.2 450,115.6 459,117.6 468,119.8 477,121.7 486,122.9 495,123.2"/>
+<polyline points="18,136.0 27,137.2 36,137.9 45,137.7 54,136.7 63,134.7 72,132.0 81,129.1 90,126.5 99,124.7 108,124.1 117,125.1 126,127.7 135,131.8 144,137.0 153,142.6 162,148.0 171,152.5 180,155.3 189,156.0 198,154.4 207,150.5 216,144.8 225,137.9 234,130.6 243,123.8 252,118.3 261,114.7 270,113.6 279,114.9 288,118.7 297,124.2 306,131.0 315,138.0 324,144.5 333,149.8 342,153.1 351,154.4 360,153.5 369,150.7 378,146.6 387,141.7 396,136.7 405,132.4 414,129.1 423,127.2 432,126.8 441,127.6 450,129.3 459,131.5 468,133.6 477,135.3 486,136.3 495,136.3"/>
+<polyline points="18,149.0 27,150.0 36,150.4 45,150.1 54,148.8 63,146.7 72,144.2 81,141.7 90,139.6 99,138.4 108,138.5 117,140.1 126,143.2 135,147.5 144,152.5 153,157.7 162,162.4 171,165.8 180,167.5 189,167.1 198,164.5 207,160.1 216,154.1 225,147.3 234,140.6 243,134.6 252,130.3 261,128.0 270,128.1 279,130.6 288,135.1 297,141.0 306,147.7 315,154.2 324,159.9 333,164.1 342,166.4 351,166.5 360,164.7 369,161.3 378,156.9 387,152.0 396,147.4 405,143.6 414,141.0 423,139.8 432,140.0 441,141.2 450,143.2 459,145.4 468,147.4 477,148.9 486,149.6 495,149.4"/>
+<polyline points="18,162.0 27,162.8 36,163.0 45,162.4 54,161.0 63,159.0 72,156.7 81,154.5 90,153.0 99,152.4 108,153.1 117,155.2 126,158.6 135,162.9 144,167.7 153,172.3 162,176.1 171,178.5 180,179.2 189,177.8 198,174.5 207,169.6 216,163.6 225,157.2 234,151.1 243,146.2 252,143.0 261,142.0 270,143.2 279,146.5 288,151.5 297,157.6 306,164.0 315,169.9 324,174.7 333,177.8 342,179.0 351,178.2 360,175.7 369,171.8 378,167.3 387,162.6 396,158.4 405,155.2 414,153.3 423,152.8 432,153.4 441,155.0 450,157.2 459,159.4 468,161.2 477,162.4 486,162.8 495,162.5"/>
+<polyline points="18,175.0 27,175.6 36,175.6 45,174.8 54,173.4 63,171.4 72,169.4 81,167.6 90,166.6 99,166.6 108,167.8 117,170.3 126,173.8 135,178.0 144,182.4 153,186.3 162,189.3 171,190.7 180,190.4 189,188.3 198,184.4 207,179.3 216,173.4 225,167.5 234,162.3 243,158.5 252,156.5 261,156.6 270,158.7 279,162.7 288,168.0 297,173.9 306,179.8 315,185.0 324,188.8 333,190.9 342,191.1 351,189.5 360,186.4 369,182.3 378,177.8 387,173.4 396,169.8 405,167.3 414,166.0 423,166.0 432,167.1 441,169.0 450,171.2 459,173.3 468,174.9 477,175.9 486,176.0 495,175.5"/>
+<polyline points="18,188.0 27,188.4 36,188.2 45,187.3 54,185.9 63,184.1 72,182.3 81,181.0 90,180.5 99,181.0 108,182.6 117,185.3 126,188.8 135,192.8 144,196.6 153,199.8 162,201.9 171,202.5 180,201.4 189,198.6 198,194.4 207,189.2 216,183.7 225,178.5 234,174.2 243,171.4 252,170.5 261,171.6 270,174.5 279,178.9 288,184.2 297,189.9 306,195.2 315,199.5 324,202.3 333,203.4 342,202.7 351,200.4 360,196.9 369,192.8 378,188.5 387,184.6 396,181.6 405,179.7 414,179.1 423,179.6 432,181.1 441,183.1 450,185.2 459,187.2 468,188.5 477,189.2 486,189.2 495,188.5"/>
+<polyline points="18,201.0 27,201.3 36,200.9 45,199.9 54,198.5 63,196.9 72,195.5 81,194.6 90,194.5 99,195.4 108,197.3 117,200.1 126,203.5 135,207.1 144,210.4 153,212.9 162,214.1 171,213.9 180,212.1 189,208.9 198,204.5 207,199.5 216,194.5 225,190.1 234,186.8 243,185.0 252,185.1 261,186.9 270,190.3 279,195.0 288,200.2 297,205.4 306,209.9 315,213.3 324,215.2 333,215.4 342,214.0 351,211.2 360,207.5 369,203.4 378,199.5 387,196.1 396,193.7 405,192.5 414,192.4 423,193.4 432,195.1 441,197.2 450,199.2 459,200.9 468,202.1 477,202.5 486,202.2 495,201.5"/>
+<polyline points="18,214.0 27,214.1 36,213.6 45,212.6 54,211.3 63,209.9 72,208.8 81,208.3 90,208.6 99,209.8 108,211.9 117,214.7 126,217.9 135,221.0 144,223.7 153,225.4 162,225.9 171,225.0 180,222.7 189,219.2 198,214.9 207,210.3 216,205.9 225,202.3 234,199.9 243,199.1 252,200.0 261,202.4 270,206.2 279,210.8 288,215.7 297,220.3 306,224.1 315,226.6 324,227.6 333,227.0 342,225.0 351,221.9 360,218.2 369,214.3 378,210.8 387,208.0 396,206.3 405,205.6 414,206.0 423,207.3 432,209.2 441,211.3 450,213.2 459,214.6 468,215.5 477,215.6 486,215.2 495,214.5"/>
+<polyline points="18,227.0 27,226.9 36,226.4 45,225.4 54,224.2 63,223.1 72,222.3 81,222.2 90,222.8 99,224.2 108,226.4 117,229.1 126,231.9 135,234.5 144,236.5 153,237.6 162,237.4 171,236.0 180,233.4 189,229.8 198,225.7 207,221.5 216,217.8 225,215.0 234,213.6 243,213.6 252,215.1 261,218.0 270,221.9 279,226.4 288,230.8 297,234.8 306,237.7 315,239.3 324,239.5 333,238.3 342,235.9 351,232.7 360,229.1 369,225.6 378,222.5 387,220.3 396,219.2 405,219.1 414,219.9 423,221.4 432,223.3 441,225.3 450,227.0 459,228.2 468,228.7 477,228.7 486,228.2 495,227.4"/>
+<polyline points="18,240.0 27,239.8 36,239.2 45,238.3 54,237.3 63,236.4 72,235.9 81,236.1 90,236.9 99,238.5 108,240.6 117,243.1 126,245.5 135,247.6 144,249.0 153,249.5 162,248.8 171,247.0 180,244.2 189,240.7 198,236.9 207,233.3 216,230.3 225,228.3 234,227.7 243,228.4 252,230.4 261,233.6 270,237.4 279,241.6 288,245.4 297,248.6 306,250.7 315,251.6 324,251.1 333,249.4 342,246.8 351,243.6 360,240.2 369,237.1 378,234.6 387,233.0 396,232.4 405,232.8 414,233.9 423,235.5 432,237.4 441,239.2 450,240.6 459,241.6 468,241.9 477,241.7 486,241.1 495,240.4"/>
+</g>
+<g class="e-b">
+<polyline points="18,74.0 27,73.3 36,71.6 45,69.3 54,67.1 63,65.5 72,65.0 81,66.2 90,69.0 99,73.3 108,78.7 117,84.4 126,89.8 135,93.9 144,95.9 153,95.5 162,92.4 171,86.7 180,79.1 189,70.3 198,61.5 207,53.7 216,47.9 225,44.9 234,45.2 243,48.7 252,55.2 261,63.9 270,73.7 279,83.4 288,91.9 297,98.3 306,101.7 315,101.9 324,99.0 333,93.5 342,86.1 351,77.9 360,69.9 369,63.0 378,58.1 387,55.4 396,55.2 405,57.2 414,60.8 423,65.4 432,70.1 441,74.3 450,77.4 459,79.0 468,79.3 477,78.4 486,76.7 495,74.9"/>
+<polyline points="18,87.0 27,86.0 36,84.3 45,82.2 54,80.3 63,79.2 72,79.4 81,81.1 90,84.3 99,88.8 108,94.0 117,99.2 126,103.7 135,106.7 144,107.6 153,105.9 162,101.8 171,95.5 180,87.6 189,79.2 198,71.2 207,64.6 216,60.3 225,59.0 234,60.9 243,65.7 252,73.1 261,82.0 270,91.5 279,100.5 288,107.7 297,112.5 306,114.3 315,113.0 324,108.9 333,102.5 342,94.8 351,86.7 360,79.3 369,73.4 378,69.6 387,68.2 396,69.1 405,71.9 414,76.0 423,80.7 432,85.3 441,89.1 450,91.6 459,92.8 468,92.5 477,91.3 486,89.5 495,87.8"/>
+<polyline points="18,100.0 27,98.9 36,97.1 45,95.2 54,93.7 63,93.1 72,93.8 81,96.0 90,99.5 99,104.0 108,108.9 117,113.5 126,117.1 135,119.0 144,118.7 153,116.0 162,111.0 171,104.3 180,96.6 189,88.7 198,81.6 207,76.4 216,73.7 225,73.9 234,77.1 243,83.0 252,90.9 261,99.9 270,108.9 279,116.8 288,122.6 297,125.9 306,126.1 315,123.4 324,118.3 333,111.3 342,103.6 351,95.9 360,89.3 369,84.5 378,81.9 387,81.6 396,83.4 405,86.9 414,91.4 423,96.1 432,100.4 441,103.7 450,105.7 459,106.2 468,105.6 477,104.1 486,102.2 495,100.6"/>
+<polyline points="18,113.0 27,111.8 36,110.1 45,108.4 54,107.3 63,107.2 72,108.4 81,110.9 90,114.5 99,118.9 108,123.4 117,127.3 126,129.9 135,130.7 144,129.3 153,125.8 162,120.3 171,113.4 180,105.9 189,98.8 198,92.9 207,89.1 216,87.8 225,89.5 234,93.9 243,100.5 252,108.7 261,117.3 270,125.5 279,132.2 288,136.7 297,138.4 306,137.2 315,133.4 324,127.4 333,120.2 342,112.6 351,105.5 360,99.9 369,96.2 378,94.7 387,95.5 396,98.1 405,102.1 414,106.8 423,111.4 432,115.3 441,118.0 450,119.4 459,119.5 468,118.4 477,116.8 486,114.9 495,113.5"/>
+<polyline points="18,126.0 27,124.7 36,123.1 45,121.7 54,121.0 63,121.4 72,122.9 81,125.7 90,129.3 99,133.4 108,137.4 117,140.5 126,142.2 135,142.0 144,139.7 153,135.5 162,129.6 171,122.8 180,115.9 189,109.6 198,105.0 207,102.5 216,102.7 225,105.6 234,110.8 243,118.0 252,126.1 261,134.2 270,141.5 279,146.9 288,149.9 297,150.1 306,147.7 315,142.9 324,136.5 333,129.2 342,122.0 351,115.7 360,111.1 369,108.5 378,108.2 387,109.9 396,113.2 405,117.5 414,122.2 423,126.5 432,129.9 441,132.1 450,132.9 459,132.5 468,131.1 477,129.3 486,127.6 495,126.3"/>
+<polyline points="18,139.0 27,137.7 36,136.2 45,135.1 54,134.8 63,135.5 72,137.4 81,140.3 90,143.9 99,147.6 108,150.9 117,153.2 126,154.0 135,152.9 144,149.9 153,145.2 162,139.2 171,132.7 180,126.4 189,121.2 198,117.8 207,116.7 216,118.1 225,122.0 234,127.9 243,135.3 252,143.1 261,150.5 270,156.6 279,160.7 288,162.3 297,161.2 306,157.7 315,152.2 324,145.5 333,138.5 342,131.9 351,126.5 360,123.0 369,121.5 378,122.2 387,124.6 396,128.4 405,132.9 414,137.5 423,141.4 432,144.3 441,145.8 450,146.1 459,145.3 468,143.7 477,141.9 486,140.2 495,139.2"/>
+<polyline points="18,152.0 27,150.7 36,149.4 45,148.6 54,148.7 63,149.7 72,151.8 81,154.7 90,158.1 99,161.4 108,164.0 117,165.5 126,165.4 135,163.6 144,160.0 153,155.0 162,149.1 171,143.1 180,137.6 189,133.5 198,131.3 207,131.4 216,134.0 225,138.6 234,145.0 243,152.2 252,159.6 261,166.1 270,171.0 279,173.7 288,174.0 297,171.8 306,167.4 315,161.5 324,154.8 333,148.1 342,142.3 351,137.9 360,135.5 369,135.1 378,136.6 387,139.7 396,143.8 405,148.3 414,152.6 423,156.0 432,158.3 441,159.3 450,159.1 459,157.9 468,156.1 477,154.3 486,152.9 495,152.1"/>
+<polyline points="18,165.0 27,163.8 36,162.7 45,162.2 54,162.5 63,163.8 72,166.1 81,168.9 90,172.0 99,174.7 108,176.7 117,177.4 126,176.6 135,174.1 144,170.1 153,165.1 162,159.5 171,154.0 180,149.5 189,146.5 198,145.5 207,146.7 216,150.1 225,155.3 234,161.8 243,168.8 252,175.4 261,180.9 270,184.6 279,186.0 288,185.1 297,181.9 306,177.0 315,170.9 324,164.4 333,158.3 342,153.3 351,150.0 360,148.5 369,149.1 378,151.4 387,155.0 396,159.2 405,163.6 414,167.4 423,170.3 432,172.0 441,172.5 450,171.8 459,170.3 468,168.5 477,166.8 486,165.5 495,165.0"/>
+<polyline points="18,178.0 27,176.9 36,176.0 45,175.8 54,176.4 63,177.9 72,180.1 81,182.8 90,185.5 99,187.7 108,189.0 117,189.0 126,187.6 135,184.6 144,180.4 153,175.5 162,170.3 171,165.6 180,162.0 189,160.1 198,160.2 207,162.3 216,166.4 225,172.0 234,178.4 243,184.8 252,190.6 261,195.0 270,197.5 279,197.7 288,195.7 297,191.8 306,186.5 315,180.4 324,174.3 333,169.0 342,164.9 351,162.6 360,162.2 369,163.6 378,166.4 387,170.3 396,174.6 405,178.6 414,182.0 423,184.3 432,185.5 441,185.4 450,184.3 459,182.7 468,180.8 477,179.2 486,178.2 495,177.8"/>
+<polyline points="18,191.0 27,190.0 36,189.4 45,189.4 54,190.2 63,191.8 72,194.0 81,196.5 90,198.7 99,200.4 108,201.1 117,200.5 126,198.5 135,195.2 144,191.0 153,186.2 162,181.6 171,177.7 180,175.1 189,174.2 198,175.3 207,178.2 216,182.7 225,188.4 234,194.5 243,200.3 252,205.1 261,208.4 270,209.7 279,208.9 288,206.1 297,201.6 306,196.1 315,190.3 324,184.8 333,180.2 342,177.2 351,175.8 360,176.3 369,178.4 378,181.7 387,185.6 396,189.7 405,193.4 414,196.3 423,198.0 432,198.6 441,198.0 450,196.7 459,194.9 468,193.2 477,191.7 486,190.9 495,190.8"/>
+<polyline points="18,204.0 27,203.1 36,202.7 45,203.0 54,204.0 63,205.6 72,207.7 81,209.8 90,211.7 99,212.8 108,212.9 117,211.7 126,209.3 135,205.9 144,201.8 153,197.5 162,193.5 171,190.5 180,188.8 189,188.8 198,190.7 207,194.1 216,198.9 225,204.4 234,210.1 243,215.1 252,218.9 261,221.1 270,221.3 279,219.6 288,216.2 297,211.5 306,206.0 315,200.6 324,195.8 333,192.1 342,190.0 351,189.6 360,190.8 369,193.4 378,196.9 387,200.9 396,204.7 405,207.9 414,210.2 423,211.3 432,211.4 441,210.5 450,208.9 459,207.2 468,205.5 477,204.2 486,203.6 495,203.7"/>
+<polyline points="18,217.0 27,216.3 36,216.1 45,216.5 54,217.6 63,219.2 72,221.1 81,222.9 90,224.3 99,224.9 108,224.5 117,222.9 126,220.3 135,216.9 144,213.0 153,209.2 162,205.9 171,203.7 180,202.9 189,203.8 198,206.2 207,210.1 216,214.9 225,220.1 234,225.1 243,229.3 252,232.1 261,233.2 270,232.5 279,230.1 288,226.2 297,221.4 306,216.3 315,211.4 324,207.3 333,204.5 342,203.3 351,203.7 360,205.6 369,208.5 378,212.1 387,215.9 396,219.3 405,222.1 414,223.8 423,224.4 432,224.0 441,222.8 450,221.1 459,219.4 468,217.8 477,216.8 486,216.4 495,216.6"/>
+<polyline points="18,230.0 27,229.5 36,229.4 45,230.0 54,231.1 63,232.7 72,234.3 81,235.8 90,236.8 99,236.9 108,236.1 117,234.2 126,231.5 135,228.1 144,224.6 153,221.3 162,218.8 171,217.4 180,217.4 189,218.9 198,221.8 207,225.8 216,230.5 225,235.2 234,239.5 243,242.8 252,244.7 261,244.9 270,243.4 279,240.5 288,236.4 297,231.7 306,226.9 315,222.7 324,219.4 333,217.5 342,217.1 351,218.2 360,220.5 369,223.7 378,227.2 387,230.7 396,233.7 405,235.8 414,237.0 423,237.1 432,236.3 441,235.0 450,233.2 459,231.6 468,230.2 477,229.4 486,229.2 495,229.6"/>
+<polyline points="18,243.0 27,242.6 36,242.7 45,243.4 54,244.5 63,245.9 72,247.4 81,248.5 90,249.0 99,248.8 108,247.6 117,245.6 126,242.8 135,239.7 144,236.6 153,234.0 162,232.2 171,231.5 180,232.2 189,234.2 198,237.3 207,241.3 216,245.7 225,249.8 234,253.4 243,255.8 252,256.7 261,256.2 270,254.1 279,250.8 288,246.7 297,242.3 306,238.0 315,234.5 324,232.1 333,231.0 342,231.3 351,232.9 360,235.5 369,238.7 378,242.1 387,245.2 396,247.7 405,249.3 414,249.9 423,249.6 432,248.6 441,247.1 450,245.4 459,243.9 468,242.7 477,242.2 486,242.1 495,242.6"/>
+<polyline points="18,256.0 27,255.8 36,256.0 45,256.7 54,257.8 63,259.0 72,260.2 81,261.0 90,261.1 99,260.6 108,259.2 117,257.1 126,254.5 135,251.7 144,249.1 153,247.1 162,245.9 171,245.9 180,247.1 189,249.4 198,252.7 207,256.5 216,260.4 225,263.9 234,266.6 243,268.2 252,268.4 261,267.2 270,264.7 279,261.3 288,257.3 297,253.3 306,249.7 315,246.9 324,245.3 333,244.9 342,245.8 351,247.8 360,250.5 369,253.6 378,256.7 387,259.3 396,261.3 405,262.4 414,262.6 423,261.9 432,260.7 441,259.1 450,257.6 459,256.2 468,255.3 477,255.0 486,255.1 495,255.6"/>
+</g>
+</svg>
+  </div>
+  <div class="folio between"><h2>Run it locally</h2><span class="eyebrow interactive folio-step">Step 01 of 03</span></div>
+  <nav class="chapters interactive" aria-label="Getting started"><a href="#guide/start"><i>01</i>Get Portus</a><a href="#guide/demo"><i>02</i>Run the demo</a><a href="#guide/resume"><i>03</i>Resume by hand</a></nav>
+  <div class="chapters-body"><article data-chapter="start"><p>Use Git and Go 1.26 or newer on Linux or macOS. Portus uses only the standard library and works offline.</p><div class="commands"><pre><code>git clone https://github.com/WillBeebe/portus.git
+cd portus
+go build -o portus ./cmd/portus</code></pre><button class="small interactive" type="button" data-copy>Copy commands</button></div><a class="more interactive" href="#guide/demo">Run the demo →</a></article><article data-chapter="demo"><p>The demo moves a 4 MiB file, stops at 1 MiB and resumes with a fresh reader. It cleans up its temporary files when finished.</p><div class="commands"><pre><code>./portus demo</code></pre><button class="small interactive" type="button" data-copy>Copy commands</button></div><a class="more interactive" href="#guide/resume">Resume by hand →</a></article><article data-chapter="resume"><p>The first command intentionally stops after one byte and exits 2. The second reads only the remaining two bytes from the source.</p><div class="commands"><pre><code>dir=$(mktemp -d)
+printf abc &gt; &quot;$dir/source&quot;
+digest=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+./portus receive --source &quot;$dir/source&quot; --dest &quot;$dir/output&quot; \
+  --size 3 --sha256 &quot;$digest&quot; --max-bytes 1 || test &quot;$?&quot; -eq 2
+./portus receive --source &quot;$dir/source&quot; --dest &quot;$dir/output&quot; \
+  --size 3 --sha256 &quot;$digest&quot;
+cmp &quot;$dir/source&quot; &quot;$dir/output&quot;</code></pre><button class="small interactive" type="button" data-copy>Copy commands</button></div><a class="more" href="#inspector/interrupt">Inspect the delivery →</a></article></div>
+  <div class="foot between"><span>Go 1.26+ · Linux and macOS</span><a href="https://github.com/WillBeebe/portus" target="_blank" rel="noopener">Read the README ↗</a></div>
+  <div class="notes"><details><summary>How do I call it from Go?</summary><p><code>source</code> implements <code>io.ReaderAt</code>. To pause deliberately, set a positive <code>Options.MaxBytes</code> and check for <code>portus.ErrInterrupted</code>.</p><div class="commands"><pre><code>result, err := portus.Transfer(ctx, source, localPath, portus.Approval{
+    SHA256: approvedDigest,
+    Size:   approvedSize,
+}, portus.Options{})</code></pre><button class="small interactive" type="button" data-copy>Copy</button></div></details><details><summary>How do I clean up an abandoned transfer?</summary><p>Remove abandoned partials only after stopping their transfers. Portus reserves names beginning with <code>.portus-</code>. Use the same destination, digest and size to resume.</p></details></div>
+</section>
+</main>
+<footer class="between"><nav class="network" aria-label="Resources"><a href="https://catena.fyi/" target="_blank" rel="noopener">Catena ↗</a><a href="https://nexum.fyi/" target="_blank" rel="noopener">Nexum ↗</a><a href="https://comlink.fyi/" target="_blank" rel="noopener">Comlink ↗</a><a href="https://nectere.fyi/" target="_blank" rel="noopener">Nectere ↗</a><a href="https://github.com/WillBeebe/portus" target="_blank" rel="noopener">GitHub ↗</a><a href="./agents.md">agents.md</a></nav><span>Experimental · Go 1.26+</span></footer>
+</div>
+</div>
+</body>
+</html>

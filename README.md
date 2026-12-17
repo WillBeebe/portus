@@ -1,4 +1,21 @@
-# Portus
+<p align="center">
+  <img src="site/logo.svg" width="72" height="72" alt="Portus" />
+</p>
+
+<h1 align="center">Portus</h1>
+
+<p align="center">
+  <strong>Resume the delivery. Publish only the approved bytes.</strong><br />
+  Move one approved file into a local directory, resume from the last byte saved and publish only after the size and SHA-256 digest check out.
+</p>
+
+<p align="center">
+  <a href="site/agents.md">Agent Brief</a> ·
+  <a href="#try-a-transfer">Try a Transfer</a> ·
+  <a href="#use-from-go">Use from Go</a> ·
+  <a href="#recovery-and-limits">Recovery and Limits</a> ·
+  <a href="https://catena.fyi">Catena</a>
+</p>
 
 Portus moves one approved file into a local directory. A broken connection can
 resume from the last byte saved. The finished file appears at the destination
@@ -91,3 +108,7 @@ concurrent attempts to publish the same destination.
 ## Infrastructure for cooperation
 
 The [five-project exercise](https://github.com/WillBeebe/casus#run-the-five-project-exercise) combines two Tier 1 tools (Testis and Portus) with three experiments (Tessera, Forma and Casus). Each project can run separately. The [ecosystem roadmap](https://github.com/WillBeebe/nexum/blob/main/docs/ECOSYSTEM_ROADMAP.md) describes the wider effort.
+
+## Website
+
+The static site for Portus lives in [site/](site/) and has no dependencies. Check it with `python3 site/build.py --check`, or run `python3 site/build.py` and serve `site/dist`. To deploy, set the Vercel root directory to `site`.

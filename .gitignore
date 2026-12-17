@@ -3,3 +3,4 @@
 private.json
 *.part
 __pycache__/
+site/dist/
