@@ -67,7 +67,11 @@ func run(ctx context.Context, args []string, out, diagnostics io.Writer) int {
 		rep.Status, code = "error", 1
 		rep.Summary = "Transfer failed. See diagnostics for details."
 	default:
-		rep.Summary = fmt.Sprintf("Verified %d bytes against the approved SHA-256 digest.", result.ResumedBytes+result.WrittenBytes)
+		if result.AlreadyPublished {
+			rep.Summary = "Destination already matches the approved SHA-256 digest."
+		} else {
+			rep.Summary = fmt.Sprintf("Verified %d bytes against the approved SHA-256 digest.", result.ResumedBytes+result.WrittenBytes)
+		}
 	}
 	if err := json.NewEncoder(out).Encode(rep); err != nil {
 		fmt.Fprintln(diagnostics, err)

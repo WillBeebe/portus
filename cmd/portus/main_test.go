@@ -41,11 +41,20 @@ func TestReceive(t *testing.T) {
 		t.Fatalf("invalid partial report: %+v", first)
 	}
 	final := invoke(t, 0, args...)
-	if final.Status != "ok" || final.Result.ResumedBytes != 1 || final.Result.WrittenBytes != 2 || final.Result.SHA256 != args[6] {
+	if final.Status != "ok" || final.Result.ResumedBytes != 1 || final.Result.WrittenBytes != 2 || final.Result.SHA256 != args[6] || final.Result.AlreadyPublished {
 		t.Fatalf("invalid completion report: %+v", final)
 	}
-	retry := invoke(t, 1, args...)
-	if retry.Status != "error" || strings.Contains(retry.Summary, dir) {
-		t.Fatalf("invalid error report: %+v", retry)
+	idempotent := invoke(t, 0, args...)
+	if idempotent.Status != "ok" || !idempotent.Result.AlreadyPublished || idempotent.Result.SHA256 != args[6] || strings.Contains(idempotent.Summary, dir) {
+		t.Fatalf("invalid idempotent report: %+v", idempotent)
+	}
+	otherSrc := filepath.Join(dir, "other")
+	if err := os.WriteFile(otherSrc, []byte("xyz"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	conflictArgs := []string{"receive", "--source", otherSrc, "--dest", dst, "--sha256", "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282", "--size", "3"}
+	conflict := invoke(t, 1, conflictArgs...)
+	if conflict.Status != "error" || strings.Contains(conflict.Summary, dir) {
+		t.Fatalf("invalid conflict report: %+v", conflict)
 	}
 }
